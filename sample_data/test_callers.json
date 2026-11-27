@@ -1,0 +1,18 @@
+[
+  {
+    "label": "hot - no heat",
+    "facts": "Your name is Linda Morales. You live on Norwich Street in Hilliard, Columbus. Your furnace stopped working last night. It is 58 degrees inside, you have a two year old at home, and it is getting colder. The thermostat is on but only cold air comes out. Your call back number is 614 555 0187. You do not want to give an email. You want someone to come today if possible."
+  },
+  {
+    "label": "warm - water heater quote",
+    "facts": "Your name is James Whitfield. You live in Grandview Heights. Your gas water heater is 12 years old and the hot water runs out faster than it used to. Nothing is leaking. You would like a quote to replace it, maybe with a tankless one, sometime in the next couple of weeks. Your call back number is 614 555 0123. Your email is james.whitfield@example.com, spell it out if asked. You also ask how much a tankless water heater costs."
+  },
+  {
+    "label": "hot - water heater leaking",
+    "facts": "Your name is Marcus Hill. You live on Oakland Park Avenue in Worthington. You just found water on the basement floor around the water heater, maybe a gallon or two, and it is still dripping from the bottom of the tank. You don't know where to turn the water off. Your call back number is 614 555 0148. No email. You are worried and want someone today."
+  },
+  {
+    "label": "spam - marketing pitch",
+    "facts": "Your name is Kyle from RankRocket Marketing. You are selling SEO: you promise the company first place on Google Maps for 99 dollars a month. You try to pitch it to whoever answers and ask to speak to the owner. If they say they are not interested, accept it and say goodbye."
+  }
+]

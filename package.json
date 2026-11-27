@@ -1,0 +1,15 @@
+{
+  "name": "ai-voice-receptionist",
+  "private": true,
+  "type": "module",
+  "description": "Vapi AI phone receptionist for a home services company, with leads sent to GoHighLevel through n8n",
+  "scripts": {
+    "setup": "node scripts/setup_vapi.mjs",
+    "test-call": "node scripts/bridge_call.mjs",
+    "sync": "node scripts/sync_calls.mjs"
+  },
+  "dependencies": {
+    "@daily-co/daily-js": "0.95.0",
+    "playwright-core": "^1.48.0"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "Northside AI Receptionist",
+  "firstMessage": "Thanks for calling Northside Heating and Plumbing, this is Riley. What can I help you with today?",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.3,
+    "messages": []
+  },
+  "voice": {
+    "provider": "vapi",
+    "voiceId": "Elliot",
+    "fillerInjectionEnabled": false
+  },
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2",
+    "language": "en"
+  },
+  "stopSpeakingPlan": { "numWords": 2 },
+  "endCallFunctionEnabled": true,
+  "endCallMessage": "Thanks for calling Northside Heating and Plumbing. Have a good day.",
+  "maxDurationSeconds": 420,
+  "analysisPlan": {
+    "summaryPlan": { "enabled": true },
+    "structuredDataPlan": {
+      "enabled": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "caller_name": { "type": "string", "description": "Caller's full name as they gave it. Empty if not given." },
+          "callback_phone": { "type": "string", "description": "Phone number the caller confirmed for a call back. Empty if not given." },
+          "email": { "type": "string", "description": "Email address if the caller gave one, else empty." },
+          "area": { "type": "string", "description": "Street or neighborhood of the job, else empty." },
+          "problem": { "type": "string", "description": "The caller's problem in their own words, 1-3 sentences, with any details they gave (age of unit, symptoms, people at home)." },
+          "urgency": { "type": "string", "enum": ["emergency", "today", "this week", "flexible", "unknown"] },
+          "is_sales_or_spam": { "type": "boolean", "description": "True if the caller was selling something or the call was spam." }
+        },
+        "required": ["caller_name", "callback_phone", "problem", "urgency", "is_sales_or_spam"]
+      }
+    }
+  }
+}
