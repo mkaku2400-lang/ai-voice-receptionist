@@ -20,11 +20,13 @@ Caller ──> Vapi assistant "Riley" ──(end of call: summary + structured d
 1. Asks what the problem is and how urgent it is.
 2. Takes first and last name, and the call-back number, which she **reads back digit by digit** to confirm.
 3. Takes the street or neighborhood, and an email only if the caller wants a written quote.
-4. Tells the caller what happens next: a call back within the hour for urgent problems, within one business day otherwise.
+4. Urgent problems: a call back within the hour. Otherwise she offers a visit: checks the real GoHighLevel
+   calendar, offers at most two open times, and books only after the caller says yes (see below).
 5. Recaps the details, then ends the call.
 
 Guardrails in the prompt (`assistant/system_prompt.md`):
-- No prices, no estimates, no promised arrival times or visits; the team confirms those on the call back.
+- No prices, no estimates. Times are only the ones the calendar tool returned; "booked" only when the tool confirms it.
+- A US number has 10 digits: if she hears more or fewer, she asks again. The booking tool also refuses a number that isn't 10 digits.
 - Safety first: gas smell -> leave the house and call the gas company; active leak -> how to shut the water off.
 - Sales pitches and spam calls get a polite "not interested" and are kept out of the CRM.
 - No invented company details (hours, warranties, staff names).
@@ -37,6 +39,37 @@ Guardrails in the prompt (`assistant/system_prompt.md`):
 | James, 12-year-old water heater, wants a quote | Email taken and spelled back | Warm stage, reply draft in the note |
 | Marcus, water heater leaking in the basement | Clean 95-second call (in the demo video) | `ai-hot`, `urgent`, `water-heater`, Hot stage, task |
 | Kyle, selling SEO for $99 a month | "Thanks, we're not interested", call ended in 20 s | Not added |
+
+## Speed-to-lead calls, missed-call rescue and booking
+
+New web leads get called back by Riley within seconds, through an n8n workflow
+(`n8n/voice_speed_to_lead.json`, set up by `scripts/setup_n8n_voice.mjs`):
+
+```
+Website form -> n8n webhook -> voice server /dial -> Riley calls the lead
+   answered     -> done (visit booked in the GHL calendar, or call back promised)
+   no answer    -> text through GHL ("we just tried to call you") -> wait -> call again
+   still none   -> tag no-answer + call-back task for the team
+```
+
+- `scripts/voice_server.mjs`: local endpoints for n8n (`/dial`, `/rescue`, `/give-up`) and one public endpoint,
+  `/vapi/tools`, for Riley's tools during calls (`check_availability`, `book_appointment`). With `--tunnel` it opens a
+  Cloudflare quick tunnel for that one route only, protected by a shared secret header.
+- `scripts/ghl.mjs`: GoHighLevel contacts, tags, notes, tasks, calendar free slots, appointments and SMS.
+- `scripts/setup_calendar.mjs`: creates the "Northside service visits" calendar (weekdays 8-5, 2-hour windows).
+- On a call back, the visit is booked on the lead's existing contact, so no duplicate is made.
+
+| Test | What happened |
+|---|---|
+| Dana (AI test caller), pilot light keeps going out | Called 16 s after the form, gas safety steps, calendar checked, Thursday 8 AM booked in GHL (in the demo video) |
+| Rachel never answers (no-answer simulated, no credits used) | Call started 1.6 s after the form, text step, retry after 1 minute, then `no-answer` tag + task |
+| Booking tools without a call (`scripts/test_tools.mjs`) | Slots offered 8 AM-5 PM Eastern, booking created and cleaned up |
+
+Found in testing and fixed: in Dana's call the AI test caller "corrected" her number to 9 digits. The old code saved it,
+GHL added the account's default country code and made a second contact. Now the booking goes on the lead's contact,
+a number that isn't 10 digits is never saved, and Riley asks again.
+
+SMS needs an SMS-capable number in the GHL account; without one the text is kept as a note marked "NOT sent".
 
 ## How the pieces connect
 
@@ -86,4 +119,8 @@ line, but free Vapi numbers have a daily outbound limit, which is why the web-ca
 | `scripts/sync_calls.mjs` | Sends finished calls to n8n / GoHighLevel |
 | `scripts/setup_test_line.mjs`, `scripts/test_calls.mjs` | Phone-number test line (limited on free numbers) |
 | `sample_data/test_callers.json` | Test caller personas (fictional) |
+| `scripts/voice_server.mjs`, `scripts/ghl.mjs` | Outbound calls, missed-call rescue, calendar tools |
+| `scripts/setup_calendar.mjs`, `scripts/setup_n8n_voice.mjs` | GHL calendar and n8n workflow setup |
+| `scripts/send_web_lead.mjs`, `scripts/test_tools.mjs` | Send a test web lead; test the booking tools without a call |
+| `sample_data/web_leads.json` | Test web leads (fictional) |
 | `.env.example` | Settings template |

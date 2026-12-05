@@ -1,0 +1,327 @@
+{
+  "name": "Voice: speed-to-lead call + missed-call rescue",
+  "nodes": [
+    {
+      "id": "84d83f54-f3b8-4e2a-85f6-49e3aff274df",
+      "name": "New web lead (POST /webhook/voice-new-lead)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-new-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "1776c4cb-46f1-40a7-be59-d710b0c4d421"
+    },
+    {
+      "id": "0231b303-34ff-48bb-9175-e83cd5095462",
+      "name": "Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body || $json;\nconst problem = String(b.problem || b.message || '').trim();\nreturn [{ json: {\n  name: String(b.name || '').trim(),\n  phone: String(b.phone || '').trim(),\n  email: String(b.email || '').trim(),\n  area: String(b.area || '').trim(),\n  problem,\n  problem_short: String(b.problem_short || problem.split(/[.!?]/)[0].toLowerCase()).slice(0, 80),\n  received_at: new Date().toISOString(),\n  retry_minutes: Number(b.retry_minutes || 3),\n  // Test only: the AI test caller who plays this lead, and how many calls to leave \"unanswered\".\n  persona_facts: b.persona_facts || '',\n  no_answer_attempts: Number(b.no_answer_attempts || 0),\n} }];"
+      }
+    },
+    {
+      "id": "3d41be67-bc5a-4a56-846b-9174977b71e4",
+      "name": "Call the lead now (AI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8010/dial",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$('Lead').first().json, attempt: 1, simulate_no_answer: $('Lead').first().json.no_answer_attempts >= 1 }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "54d3e7e8-df3e-4d1c-bdb9-c015387a48f5",
+      "name": "Answered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb4624c9-395e-480f-838e-ff179469ce1b",
+              "leftValue": "={{ $json.answered }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f2ad36c9-2d09-45e1-8646-ce7d89bd838c",
+      "name": "Done: visit booked or call back promised",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bd7ab5e7-8004-4c1c-a35c-d31b969694fc",
+      "name": "Text the lead (missed-call rescue)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        460
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8010/rescue",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contactId: $json.contactId, name: $('Lead').first().json.name, problem_short: $('Lead').first().json.problem_short }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "011dbf81-5e6d-4d1b-bf8d-dc1b64ca3d38",
+      "name": "Wait before calling again",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        460
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $('Lead').first().json.retry_minutes }}",
+        "unit": "minutes"
+      },
+      "webhookId": "b153c141-1b2d-4576-80fc-e9880471cd02"
+    },
+    {
+      "id": "fdd97fae-eeaf-4221-89d3-bb53289803e4",
+      "name": "Call again (AI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        460
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8010/dial",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$('Lead').first().json, attempt: 2, simulate_no_answer: $('Lead').first().json.no_answer_attempts >= 2 }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "cd1bb914-79af-4f68-a902-8b7dfbff82b3",
+      "name": "Answered on retry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2340,
+        460
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cfccd2e9-a242-4d28-bf5e-110cc1acb7f3",
+              "leftValue": "={{ $json.answered }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bfe49fef-aace-4eda-81bf-11d96a7bdf18",
+      "name": "Done after retry",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        360
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "366d748a-4708-4259-8dd3-37fd6feb7b8e",
+      "name": "Hand to the team (tag + task)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        580
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8010/give-up",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contactId: $json.contactId, name: $('Lead').first().json.name, problem_short: $('Lead').first().json.problem_short }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New web lead (POST /webhook/voice-new-lead)": {
+      "main": [
+        [
+          {
+            "node": "Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead": {
+      "main": [
+        [
+          {
+            "node": "Call the lead now (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call the lead now (AI)": {
+      "main": [
+        [
+          {
+            "node": "Answered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answered?": {
+      "main": [
+        [
+          {
+            "node": "Done: visit booked or call back promised",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text the lead (missed-call rescue)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text the lead (missed-call rescue)": {
+      "main": [
+        [
+          {
+            "node": "Wait before calling again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait before calling again": {
+      "main": [
+        [
+          {
+            "node": "Call again (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call again (AI)": {
+      "main": [
+        [
+          {
+            "node": "Answered on retry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answered on retry?": {
+      "main": [
+        [
+          {
+            "node": "Done after retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hand to the team (tag + task)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York"
+  }
+}

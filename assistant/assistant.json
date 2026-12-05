@@ -34,7 +34,8 @@
           "area": { "type": "string", "description": "Street or neighborhood of the job, else empty." },
           "problem": { "type": "string", "description": "The caller's problem in their own words, 1-3 sentences, with any details they gave (age of unit, symptoms, people at home)." },
           "urgency": { "type": "string", "enum": ["emergency", "today", "this week", "flexible", "unknown"] },
-          "is_sales_or_spam": { "type": "boolean", "description": "True if the caller was selling something or the call was spam." }
+          "is_sales_or_spam": { "type": "boolean", "description": "True if the caller was selling something or the call was spam." },
+          "booked_visit": { "type": "string", "description": "Day and time of the visit if book_appointment confirmed a booking on this call, else empty." }
         },
         "required": ["caller_name", "callback_phone", "problem", "urgency", "is_sales_or_spam"]
       }

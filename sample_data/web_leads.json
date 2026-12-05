@@ -1,0 +1,33 @@
+[
+  {
+    "label": "answers the first call and books",
+    "name": "Dana Price",
+    "phone": "614 555 0172",
+    "email": "dana.price@example.com",
+    "area": "Clintonville",
+    "problem": "The pilot light on our gas water heater keeps going out. We still have some hot water but it keeps happening.",
+    "problem_short": "your water heater pilot light",
+    "persona_facts": "Your name is Dana Price. A minute ago you filled in a form on the Northside Heating & Plumbing website because the pilot light on your gas water heater keeps going out (three times this week). You live in Clintonville. Nothing is leaking and there is no gas smell. Your number is 614 555 0172. You would like someone to come out, ideally Thursday morning; if Thursday is not possible, Friday morning is fine. You answer the phone with a short 'Hello?' style reply.",
+    "no_answer_attempts": 0
+  },
+  {
+    "label": "misses the first call, answers the retry",
+    "name": "Greg Lawson",
+    "phone": "614 555 0139",
+    "area": "Westerville",
+    "problem": "Furnace makes a loud banging sound when it starts up. Still heating.",
+    "problem_short": "your furnace banging when it starts",
+    "persona_facts": "Your name is Greg Lawson. You filled in a form on the Northside Heating & Plumbing website about your furnace making a loud bang when it starts. It still heats the house fine, no gas smell. You live in Westerville. You missed their first call and got their text, so you are glad they called again. Your number is 614 555 0139. Any weekday next week works, afternoons are best.",
+    "no_answer_attempts": 1
+  },
+  {
+    "label": "never answers",
+    "name": "Rachel Kim",
+    "phone": "614 555 0164",
+    "area": "Bexley",
+    "problem": "Kitchen sink drains very slowly.",
+    "problem_short": "your slow kitchen drain",
+    "persona_facts": "",
+    "no_answer_attempts": 2
+  }
+]

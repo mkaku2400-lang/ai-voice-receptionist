@@ -1,0 +1,35 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "check_availability",
+      "description": "Returns open visit times from the company calendar, starting on the given day. Use before offering any time.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "preferred_day": { "type": "string", "description": "Day the caller asked for, as YYYY-MM-DD, or a word like 'tomorrow', 'thursday', 'next week'. Empty if no preference." }
+        }
+      }
+    },
+    "messages": [{ "type": "request-start", "content": "Let me check the calendar." }]
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "book_appointment",
+      "description": "Books a visit at one of the times check_availability returned. Only call it after the caller said yes to that exact time.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "start_time": { "type": "string", "description": "The exact ISO time string from check_availability." },
+          "name": { "type": "string", "description": "Caller's first and last name." },
+          "phone": { "type": "string", "description": "Confirmed call-back number." },
+          "problem": { "type": "string", "description": "Short description of the job." },
+          "area": { "type": "string", "description": "Street or neighborhood of the job." }
+        },
+        "required": ["start_time", "name", "phone", "problem"]
+      }
+    },
+    "messages": [{ "type": "request-start", "content": "One moment while I book that." }]
+  }
+]
